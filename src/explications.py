@@ -1,5 +1,6 @@
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
+from src.item_to_item import ajouter
 
 
 def plus_grand(points):
@@ -10,13 +11,15 @@ def plus_grand(points):
     return choix
 
 
-def par_livre(modele, lecteur, livres):
+def par_livre(modele, lecteur, livres, recence):
+    emprunts = modele.historique[lecteur]
     raisons = []
     for livre in livres:
         points = {}
-        for emprunte in modele.historique[lecteur]:
+        for position in range(len(emprunts)):
+            emprunte = emprunts[position]
             if livre in modele.proches[emprunte]:
-                points[emprunte] = modele.proches[emprunte][livre]
+                ajouter(points, emprunte, recence ** (len(emprunts) - 1 - position) * modele.proches[emprunte][livre])
         if len(points) > 0:
             raisons.append(["livre", plus_grand(points)])
         else:
@@ -57,7 +60,7 @@ def par_contenu(modele, lecteur, livres):
 
 
 def par_melange(modele, historique, lecteur, livres):
-    noms = ["item_to_item", "user_to_user", "contenu"]
+    noms = ["item_to_item_recence", "user_to_user", "contenu"]
     raisons = [["populaire", 0] for livre in livres]
     meilleure_part = [0 for livre in livres]
     for n in range(len(modele.modeles)):
@@ -76,7 +79,9 @@ def par_melange(modele, historique, lecteur, livres):
 
 def expliquer(nom, modele, historique, lecteur, livres):
     if nom == "item_to_item":
-        raisons = par_livre(modele, lecteur, livres)
+        raisons = par_livre(modele, lecteur, livres, 1)
+    elif nom == "item_to_item_recence":
+        raisons = par_livre(modele, lecteur, livres, modele.recence)
     elif nom == "user_to_user":
         raisons = par_lecteurs(modele, lecteur, livres)
     elif nom == "contenu":
