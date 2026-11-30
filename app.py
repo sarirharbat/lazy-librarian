@@ -42,7 +42,7 @@ else:
     lecteur = profils[choix]
 
 modeles = {
-    "Mélange item-to-item, user-to-user et contenu": ["melange", "0.16800"],
+    "Mélange item-to-item, user-to-user et contenu": ["melange", "0.17259"],
     "Item-to-item": ["item_to_item", "0.16373"],
     "User-to-user": ["user_to_user", "0.15366"],
     "Contenu (titre, auteur, sujets)": ["contenu", "0.14480"],
