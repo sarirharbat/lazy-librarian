@@ -247,6 +247,7 @@ Comme les réemprunts sont fréquents, le modèle met souvent en premier les liv
 | matplotlib | graphique du coude (test non retenu) | gratuit |
 | mlxtend | règles d'association (test non retenu) | gratuit |
 | Streamlit | site | gratuit |
+| Open Library | couvertures des livres, téléchargées une seule fois avant | gratuit |
 | GitHub | partage du code | gratuit |
 | Kaggle | données et soumissions | gratuit |
 
@@ -257,6 +258,7 @@ Tous les outils sont gratuits, le projet n'a rien coûté. Tout tourne en local,
 - L'équipe : sarirharbat, Tmax501 et eliassshh00. Tmax501 a fait l'EDA (eda.py).
 - Les labs du cours : filtrage collaboratif et similarité cosinus (lab 6), TF-IDF pour le texte (lab 5), k-means et règles d'association (lab 9, seulement pour les tests non retenus).
 - Les données de la compétition Kaggle The Lazy Librarian.
+- Open Library pour les couvertures des livres.
 - Les documentations de pandas, scikit-learn et Streamlit.
 
 ## 11. Lancer le projet
@@ -288,11 +290,22 @@ streamlit run app.py
 
 Le site marche sans internet : tout est lu depuis les fichiers du projet.
 
+Pour avoir les couvertures des livres sur le site, il faut les télécharger une seule fois avant, avec internet :
+
+```
+python telecharger_couvertures.py
+```
+
+Le script cherche les couvertures sur Open Library grâce aux ISBN de items.csv et les enregistre dans le dossier couvertures. Ensuite le site les affiche sans internet. Quand un livre n'a pas de couverture, le site met une image par défaut.
+
+Le script prend environ 1 h 30, et Open Library n'a une couverture que pour environ 3 600 des 15 291 livres. Si on l'arrête pendant le téléchargement des images, il reprend là où il en était.
+
 ## 12. Structure du projet
 
 ```
 app.py                         le site
 calculer_recommandations.py    calcule les recommandations du site
+telecharger_couvertures.py     télécharge les couvertures des livres (une seule fois)
 eda.py                         les chiffres de l'EDA
 tentative_1.py à tentative_14.py   une tentative Kaggle par fichier (sauf 7, 8, 9 et 11)
 src/
@@ -313,6 +326,8 @@ tentatives_non_retenues_pour_non_conformite_aux_consignes/   tentatives 7, 8, 9 
 data/                          les 3 fichiers de Kaggle (pas sur GitHub)
 submissions/                   les fichiers envoyés sur Kaggle (pas sur GitHub)
 recommandations/               les recommandations calculées pour le site (pas sur GitHub)
+couvertures/                   les couvertures téléchargées (pas sur GitHub)
+images/sans_couverture.png     l'image affichée quand un livre n'a pas de couverture
 .streamlit/config.toml         empêche le site de se connecter à internet
 requirements.txt               les librairies à installer
 ```
