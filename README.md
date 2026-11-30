@@ -3,7 +3,7 @@
 Projet Kaggle : recommander à chaque lecteur les 10 livres qu'il a le plus de chances d'emprunter ensuite.
 
 - Equipe Kaggle : UNIL_Nestlé
-- Score Kaggle retenu : 0.16800
+- Score Kaggle retenu : 0.17259 (tentative 13)
 - Vidéo :
 
 ## 1. Objectif
@@ -154,7 +154,7 @@ Code : src/contenu.py et tentative_10.py
 
 $\color{red}{\textbf{Non retenu : non conforme aux consignes.}}$
 
-Mélange de la tentative 9 avec le contenu de la tentative 10. Score Kaggle : 0.16828. C'est notre score le plus haut, mais on ne le retient pas pour la même raison que la tentative 9.
+Mélange de la tentative 9 avec le contenu de la tentative 10. Score Kaggle : 0.16828. C'était notre score le plus haut à ce moment-là, mais on ne le retient pas pour la même raison que la tentative 9.
 
 Code : dossier des tentatives non retenues
 
@@ -165,9 +165,31 @@ Comme les tentatives 9 et 11 ne sont pas conformes, on a refait le mélange seul
 - Comme pour la tentative 6, les points de chaque modèle sont divisés par leur maximum pour être entre 0 et 1.
 - Poids : 0.64 pour l'item-to-item, 0.16 pour le user-to-user (les poids de la tentative 6 multipliés par 0.8) et 0.2 pour le contenu.
 
-Le score Kaggle est 0.16800, c'est notre meilleur score retenu. C'est presque autant que la tentative 11 (0.16828), alors qu'on utilise seulement de l'item-to-item et du user-to-user.
+Le score Kaggle est 0.16800. C'est presque autant que la tentative 11 (0.16828), alors qu'on utilise seulement de l'item-to-item et du user-to-user.
 
 Code : src/melange_trois.py et tentative_12.py
+
+### Tentative 13 : les emprunts récents comptent plus
+
+Jusqu'ici, chaque livre emprunté donnait ses points aux livres proches avec le même poids, qu'il ait été emprunté la semaine dernière ou un an plus tôt. Or ce qu'un lecteur emprunte ensuite ressemble surtout à ce qu'il a emprunté récemment.
+
+- Dans l'item-to-item, le dernier emprunt compte 1, l'avant-dernier 0.6, celui d'avant 0.36, et ainsi de suite (0.6 puissance le nombre d'emprunts plus récents).
+- Le user-to-user et le contenu ne changent pas.
+- Poids du mélange : 0.56 pour l'item-to-item, 0.14 pour le user-to-user et 0.3 pour le contenu.
+
+Pour choisir 0.6, on a caché les 20 % derniers emprunts de chaque lecteur, comme au lab 6, et on a comparé 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 et 0.3. C'est 0.6 qui retrouvait le mieux les emprunts cachés.
+
+Le score Kaggle est 0.17259, c'est notre meilleur score retenu.
+
+Code : src/item_to_item_recence.py, src/melange_recence.py et tentative_13.py
+
+### Tentative 14 : plus de contenu pour les nouveaux lecteurs
+
+Pour les lecteurs qui ont 5 emprunts ou moins (47.7 % des lecteurs, voir l'EDA), on a peu d'infos sur ce qu'ils empruntent. On a gardé la tentative 13, mais pour eux les poids passent à 0.45 pour l'item-to-item, 0.1 pour le user-to-user et 0.45 pour le contenu.
+
+Le score Kaggle est 0.17195, un peu moins bien que la tentative 13. Donner plus de poids au contenu pour ces lecteurs n'aide pas, on garde donc la tentative 13.
+
+Code : src/melange_groupes.py et tentative_14.py
 
 ## 6. Progression
 
@@ -185,15 +207,17 @@ Code : src/melange_trois.py et tentative_12.py
 | 25/11 | 10. Contenu (titre, auteur, sujets) | 0.14480 |
 | 25/11 | 11. Mélange complet + contenu, $\color{red}{\textbf{non retenu}}$ | 0.16828 |
 | 25/11 | 12. Mélange item-to-item, user-to-user et contenu | 0.16800 |
+| 30/11 | 13. Mélange avec les emprunts récents qui comptent plus | 0.17259 |
+| 30/11 | 14. Tentative 13 + plus de contenu pour les nouveaux lecteurs | 0.17195 |
 | | Baseline | 0.15283 |
 
 ## 7. Gain par rapport à la baseline
 
-Notre meilleur score Kaggle retenu est 0.16800 avec la tentative 12, contre 0.15283 pour la baseline. Ça fait 0.01517 de plus, soit environ 10%. La tentative 11 a un score un peu plus élevé, mais elle n'est pas retenue car elle ne correspond pas aux consignes (voir plus haut).
+Notre meilleur score Kaggle retenu est 0.17259 avec la tentative 13, contre 0.15283 pour la baseline. Ça fait 0.01976 de plus, soit environ 13 %. Les tentatives non retenues (9 et 11) font moins bien.
 
 ## 8. Exemples de recommandations
 
-Les exemples viennent du mélange de la tentative 12. On donne le numéro de chaque lecteur pour pouvoir le retrouver sur le site.
+Les exemples viennent du mélange de la tentative 13. On donne le numéro de chaque lecteur pour pouvoir le retrouver sur le site.
 
 **Bon exemple : lecteur 991 (mangas)**
 
@@ -209,7 +233,7 @@ Il a emprunté 20 fois le même livre en latin, les œuvres de Duns Scot. Person
 
 **Mauvais exemple : peu de nouveaux livres**
 
-Comme les réemprunts sont fréquents, le modèle met souvent en premier les livres déjà empruntés. Pour 1 741 lecteurs (22 %), les 10 propositions sont toutes des livres qu'ils ont déjà empruntés. Ça aide le score, mais ça ne leur fait découvrir aucun nouveau livre.
+Comme les réemprunts sont fréquents, le modèle met souvent en premier les livres déjà empruntés. Pour 1 571 lecteurs (20 %), les 10 propositions sont toutes des livres qu'ils ont déjà empruntés. Ça aide le score, mais ça ne leur fait découvrir aucun nouveau livre.
 
 ## 9. Outils
 
@@ -264,10 +288,39 @@ streamlit run app.py
 
 Le site marche sans internet : tout est lu depuis les fichiers du projet.
 
+## 12. Structure du projet
+
+```
+app.py                         le site
+calculer_recommandations.py    calcule les recommandations du site
+eda.py                         les chiffres de l'EDA
+tentative_1.py à tentative_14.py   une tentative Kaggle par fichier (sauf 7, 8, 9 et 11)
+src/
+    lancement.py               le schéma commun à toutes les tentatives
+    popularity.py              tentative 1
+    item_to_item.py            tentative 2
+    sans_reemprunts.py         tentative 3
+    voisins.py                 tentative 4
+    user_to_user.py            tentative 5
+    melange.py                 tentative 6
+    contenu.py                 tentative 10
+    melange_trois.py           tentative 12
+    item_to_item_recence.py    tentative 13
+    melange_recence.py         tentative 13
+    melange_groupes.py         tentative 14
+    explications.py            le « pourquoi » de chaque recommandation du site
+tentatives_non_retenues_pour_non_conformite_aux_consignes/   tentatives 7, 8, 9 et 11
+data/                          les 3 fichiers de Kaggle (pas sur GitHub)
+submissions/                   les fichiers envoyés sur Kaggle (pas sur GitHub)
+recommandations/               les recommandations calculées pour le site (pas sur GitHub)
+.streamlit/config.toml         empêche le site de se connecter à internet
+requirements.txt               les librairies à installer
+```
+
 ## Conclusion
 
-Notre meilleur modèle retenu est le mélange de la tentative 12, avec 0.16800 sur Kaggle, environ 10 % au-dessus de la baseline. Ce qui a le plus aidé : l'item-to-item, garder les livres déjà empruntés, et ajouter le contenu des livres pour les lecteurs et les livres avec peu d'emprunts. Le user-to-user seul est moins bon, mais il apporte un peu dans le mélange.
+Notre meilleur modèle retenu est le mélange de la tentative 13, avec 0.17259 sur Kaggle, environ 13 % au-dessus de la baseline. Ce qui a le plus aidé : l'item-to-item, garder les livres déjà empruntés, donner plus de poids aux emprunts récents, et ajouter le contenu des livres pour les lecteurs et les livres avec peu d'emprunts. Le user-to-user seul est moins bon, mais il apporte un peu dans le mélange.
 
-Les tentatives avec le clustering et les règles d'association ont donné un score un peu plus haut (0.16828), mais on ne les a pas retenues parce qu'elles ne respectent pas les consignes.
+Les tentatives avec le clustering et les règles d'association (jusqu'à 0.16828) ne sont pas retenues parce qu'elles ne respectent pas les consignes, et la tentative 13 fait mieux sans elles.
 
 Les limites : le modèle propose surtout des livres déjà empruntés, et pour les lecteurs avec des livres rares il se rabat sur les livres populaires, qui ne leur correspondent pas toujours.
