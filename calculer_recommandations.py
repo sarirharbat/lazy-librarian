@@ -4,7 +4,7 @@ from src.lancement import charger_emprunts
 from src.item_to_item import ItemToItem
 from src.user_to_user import UserToUser
 from src.contenu import Contenu
-from src.melange_trois import MelangeTrois
+from src.melange_recence import MelangeRecence
 from src.explications import expliquer
 
 historique = charger_emprunts()
@@ -13,7 +13,7 @@ modeles = {
     "item_to_item": ItemToItem(),
     "user_to_user": UserToUser(),
     "contenu": Contenu(300),
-    "melange": MelangeTrois([0.64, 0.16, 0.2]),
+    "melange": MelangeRecence([0.56, 0.14, 0.3]),
 }
 
 for nom in modeles:
