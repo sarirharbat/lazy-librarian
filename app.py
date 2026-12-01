@@ -1,124 +1,60 @@
-import os
-import pandas as pd
+import datetime
 import streamlit as st
+from commun import preparer_page, charger_livres, charger_emprunts, carte, titre, auteur
 
-st.set_page_config(page_title="The Lazy Librarian", layout="wide")
+preparer_page("Home")
 
-livres = pd.read_csv("data/items.csv")
-livres = livres.fillna("")
-emprunts = pd.read_csv("data/interactions.csv")
+livres = charger_livres()
+emprunts = charger_emprunts()
 
+st.title("📖 The Lazy Librarian")
+st.subheader("The librarian who already knows what you will read next.")
+st.write(
+    "Based on **" + f"{len(emprunts):,}" + " borrows** from a university library, "
+    "our model suggests to every reader the 10 books they are most likely to borrow next."
+)
 
-def titre(numero):
-    livre = livres[livres["i"] == numero]
-    return livre["Title"].values[0].rstrip(" /")
+bouton1, bouton2 = st.columns(2)
+bouton1.page_link("pages/1_My_recommendations.py", label="I am a reader: show my recommendations", icon="📚")
+bouton2.page_link("pages/2_Similar_books.py", label="I liked a book: find similar books", icon="🔎")
 
+st.divider()
 
-def auteur(numero):
-    livre = livres[livres["i"] == numero]
-    return livre["Author"].values[0]
+colonne1, colonne2, colonne3, colonne4 = st.columns(4)
+colonne1.metric("Borrows", f"{len(emprunts):,}")
+colonne2.metric("Books", f"{len(livres):,}")
+colonne3.metric("Readers", f"{emprunts['u'].nunique():,}")
+reemprunts = 1 - len(emprunts.drop_duplicates(["u", "i"])) / len(emprunts)
+colonne4.metric("Re-borrows", str(round(100 * reemprunts, 1)) + "%")
 
+st.header("⚙️ How does it work?")
+etape1, etape2, etape3 = st.columns(3)
+with etape1:
+    st.markdown("#### 👥 Readers")
+    st.write("**User-to-user**: we find readers who borrowed the same books as you, and look at what else they read.")
+with etape2:
+    st.markdown("#### 📚 Books")
+    st.write("**Item-to-item**: “people who borrowed this book also borrowed…”. Your recent borrows count more than older ones.")
+with etape3:
+    st.markdown("#### 📝 Content")
+    st.write("**Content**: we compare titles, authors and subjects (TF-IDF) to find books about the same topic, even rarely borrowed ones.")
 
-def couverture(numero):
-    fichier = "couvertures/" + str(numero) + ".jpg"
-    if os.path.exists(fichier):
-        return fichier
-    return "images/sans_couverture.png"
+st.header("🏆 Most borrowed")
+top = list(emprunts["i"].value_counts().index[:5])
+colonnes = st.columns(5)
+for k in range(5):
+    with colonnes[k]:
+        carte(top[k], str(int((emprunts["i"] == top[k]).sum())) + " borrows")
 
-
-def pourquoi(raison, source):
-    if raison == "deja" and source == 1:
-        return "Tu l'as déjà emprunté."
-    if raison == "deja":
-        return "Tu l'as déjà emprunté " + str(source) + " fois."
-    if raison == "livre":
-        return "Souvent emprunté avec « " + titre(source) + " », que tu as emprunté."
-    if raison == "contenu":
-        return "Ressemble à « " + titre(source) + " », que tu as emprunté."
-    if raison == "lecteurs" and source == 1:
-        return "Emprunté par 1 lecteur qui a des livres en commun avec toi."
-    if raison == "lecteurs":
-        return "Emprunté par " + str(source) + " lecteurs qui ont des livres en commun avec toi."
-    return "Un des livres les plus empruntés de la bibliothèque."
-
-
-profils = {
-    "Lecteur de mangas (n° 991)": 991,
-    "Lecteur en soins infirmiers (n° 392)": 392,
-    "Nouveau lecteur en droit pénal, 3 emprunts (n° 3089)": 3089,
-}
-
-modeles = {
-    "Mélange (tentative 13)": ["melange", "0.17259", "item-to-item, user-to-user et contenu"],
-    "Item-to-item (tentative 2)": ["item_to_item", "0.16373", "livres empruntés par les mêmes lecteurs"],
-    "User-to-user (tentative 5)": ["user_to_user", "0.15366", "lecteurs qui empruntent les mêmes livres"],
-    "Contenu (tentative 10)": ["contenu", "0.14480", "titre, auteur et sujets des livres"],
-}
-
-st.sidebar.title("The Lazy Librarian")
-choix = st.sidebar.radio("Lecteur", list(profils) + ["Autre lecteur"])
-if choix == "Autre lecteur":
-    lecteur = st.sidebar.number_input("Numéro du lecteur", min_value=0, max_value=int(emprunts["u"].max()), step=1)
-else:
-    lecteur = profils[choix]
-nom = st.sidebar.selectbox("Modèle", list(modeles))
-
-recommandations = {}
-for cle in modeles:
-    tableau = pd.read_csv("recommandations/" + modeles[cle][0] + ".csv")
-    recommandations[cle] = tableau[tableau["lecteur"] == lecteur]
-
-deja = emprunts[emprunts["u"] == lecteur]
-deja = pd.merge(deja, livres, on="i", how="left")
-deja = deja.sort_values("t", ascending=False)
-
-st.title("Lecteur n° " + str(lecteur))
-nombre, differents, reemprunts = st.columns(3)
-nombre.metric("Emprunts", len(deja))
-differents.metric("Livres différents", deja["i"].nunique())
-reemprunts.metric("Réemprunts", len(deja) - deja["i"].nunique())
-
-onglet_recommandations, onglet_historique, onglet_comparaison = st.tabs(["Recommandations", "Déjà empruntés", "Comparer les modèles"])
-
-with onglet_recommandations:
-    st.write("Modèle utilisé : **" + nom + "**, " + modeles[nom][2] + " (score Kaggle " + modeles[nom][1] + ")")
-    top = recommandations[nom]
-    for debut in [0, 5]:
-        colonnes = st.columns(5)
-        for k in range(5):
-            n = debut + k
-            numero = top["livre"].values[n]
-            with colonnes[k]:
-                st.image(couverture(numero), width=140)
-                st.write(str(n + 1) + ". **" + titre(numero) + "**")
-                st.caption(auteur(numero))
-                st.caption("Pourquoi : " + pourquoi(top["raison"].values[n], top["source"].values[n]))
-
-with onglet_historique:
-    historique = pd.DataFrame({
-        "Date": pd.to_datetime(deja["t"], unit="s"),
-        "Titre": [titre(numero) for numero in deja["i"]],
-        "Auteur": deja["Author"],
-        "Sujets": ["; ".join(sujets.split("; ")[:3]) for sujets in deja["Subjects"]],
-    })
-    st.dataframe(historique, hide_index=True)
-
-with onglet_comparaison:
-    st.write("Les 10 livres proposés par chaque modèle à ce lecteur. Un livre proposé par plusieurs modèles est un choix plus sûr.")
-    compte = {}
-    for cle in modeles:
-        for livre in recommandations[cle]["livre"]:
-            if livre not in compte:
-                compte[livre] = 0
-            compte[livre] = compte[livre] + 1
-    noms = list(modeles)
-    colonnes = st.columns(len(noms))
-    for k in range(len(noms)):
-        with colonnes[k]:
-            st.subheader(noms[k])
-            st.caption(modeles[noms[k]][2] + ", score Kaggle " + modeles[noms[k]][1])
-            for livre in recommandations[noms[k]]["livre"]:
-                if compte[livre] > 1:
-                    st.write("**" + titre(livre) + "** (" + str(compte[livre]) + " modèles)")
-                else:
-                    st.write(titre(livre))
+st.header("🌟 Book of the day")
+candidats = list(emprunts["i"].value_counts().index[:300])
+du_jour = candidats[datetime.date.today().toordinal() % len(candidats)]
+gauche, droite = st.columns([1, 4])
+with gauche:
+    carte(du_jour)
+with droite:
+    st.subheader(titre(du_jour))
+    st.write(auteur(du_jour))
+    sujets = livres.loc[du_jour, "Subjects"]
+    if sujets != "":
+        st.caption(sujets)
