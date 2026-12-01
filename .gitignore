@@ -13,7 +13,4 @@ submissions/*.csv
 # recommandations du site
 recommandations/*.csv
 
-# couvertures des livres
-couvertures/
-
 .DS_Store

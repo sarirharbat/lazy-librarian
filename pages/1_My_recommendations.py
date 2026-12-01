@@ -12,7 +12,6 @@ profils = {
 }
 
 emprunts = charger_emprunts()
-recommandations = charger_recommandations("melange")
 
 st.title("📚 My recommendations")
 st.caption("The 10 books you are most likely to borrow next.")
@@ -26,6 +25,16 @@ deja = emprunts[emprunts["u"] == lecteur].sort_values("t", ascending=False)
 if len(deja) == 0:
     st.warning("This reader does not exist.")
     st.stop()
+modeles = {
+    "Hybrid (best)": ("melange", "Blend of user-to-user, item-to-item and content. Our best Kaggle model (MAP@10 = 0.17259)."),
+    "User-to-user": ("user_to_user", "Books borrowed by readers with a similar history."),
+    "Item-to-item": ("item_to_item", "Books often borrowed together with the ones you read."),
+    "Content (TF-IDF)": ("contenu", "Books whose title and subjects are close to the ones you read."),
+}
+nom_modele = st.radio("Model", list(modeles), horizontal=True)
+fichier, description = modeles[nom_modele]
+recommandations = charger_recommandations(fichier)
+st.info("🤖 Model: **" + nom_modele + "**. " + description)
 
 colonne1, colonne2, colonne3 = st.columns(3)
 colonne1.metric("Borrows", len(deja))
