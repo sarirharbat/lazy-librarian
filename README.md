@@ -281,29 +281,35 @@ Les tentatives non retenues sont dans le dossier tentatives_non_retenues_pour_no
 python -m tentatives_non_retenues_pour_non_conformite_aux_consignes.tentative_7
 ```
 
-Pour l'application, il faut d'abord calculer les recommandations de chaque modèle (2 à 3 minutes, à refaire seulement si un modèle change), puis lancer le site :
+Pour le site, il faut d'abord calculer les recommandations de chaque modèle (2 à 3 minutes, à refaire seulement si un modèle change), puis lancer le site :
 
 ```
 python calculer_recommandations.py
 streamlit run app.py
 ```
 
-Le site marche sans internet : tout est lu depuis les fichiers du projet.
+Le site marche sans internet : tout est lu depuis les fichiers du projet. Il a 5 pages :
 
-Pour avoir les couvertures des livres sur le site, il faut les télécharger une seule fois avant, avec internet :
+- Home : les chiffres de la bibliothèque, les livres les plus empruntés et un livre du jour.
+- My recommendations : on choisit un lecteur et un modèle, et on voit ses 10 livres avec la couverture, le titre et pourquoi le livre est proposé.
+- Similar books : on choisit un livre et on voit les livres proches, par item-to-item et par contenu.
+- Library card : le profil d'un lecteur, avec ses sujets et auteurs préférés et ses derniers emprunts.
+- Match your book : un nouveau lecteur choisit 5 fois un livre parmi 3, puis on lui propose des livres avec l'item-to-item et le contenu.
+
+Les couvertures sont déjà dans le dossier couvertures. Elles ont été téléchargées une seule fois avant, avec internet, par ce script :
 
 ```
 python telecharger_couvertures.py
 ```
 
-Le script cherche les couvertures sur Open Library grâce aux ISBN de items.csv et les enregistre dans le dossier couvertures. Ensuite le site les affiche sans internet. Quand un livre n'a pas de couverture, le site met une image par défaut.
-
-Le script prend environ 1 h 30, et Open Library n'a une couverture que pour environ 3 600 des 15 291 livres. Si on l'arrête pendant le téléchargement des images, il reprend là où il en était.
+Le script cherche les couvertures sur Open Library grâce aux ISBN de items.csv. Open Library n'a une couverture que pour environ 3 600 des 15 291 livres. Quand un livre n'a pas de couverture, le site affiche une carte avec son titre et son auteur.
 
 ## 12. Structure du projet
 
 ```
-app.py                         le site
+app.py                         le site (page d'accueil)
+pages/                         les 4 autres pages du site
+commun.py                      les fonctions communes aux pages du site
 calculer_recommandations.py    calcule les recommandations du site
 telecharger_couvertures.py     télécharge les couvertures des livres (une seule fois)
 eda.py                         les chiffres de l'EDA
@@ -326,9 +332,8 @@ tentatives_non_retenues_pour_non_conformite_aux_consignes/   tentatives 7, 8, 9 
 data/                          les 3 fichiers de Kaggle (pas sur GitHub)
 submissions/                   les fichiers envoyés sur Kaggle (pas sur GitHub)
 recommandations/               les recommandations calculées pour le site (pas sur GitHub)
-couvertures/                   les couvertures téléchargées (pas sur GitHub)
-images/sans_couverture.png     l'image affichée quand un livre n'a pas de couverture
-.streamlit/config.toml         empêche le site de se connecter à internet
+couvertures/                   les couvertures des livres
+.streamlit/config.toml         le thème du site, et pas de connexion à internet
 requirements.txt               les librairies à installer
 ```
 
