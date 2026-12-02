@@ -14,3 +14,5 @@ submissions/*.csv
 recommandations/*.csv
 
 .DS_Store
+
+cle_google.txt
