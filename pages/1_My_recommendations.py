@@ -25,18 +25,7 @@ description = modeles[nom_modele][1]
 recommandations = charger_recommandations(fichier)
 st.info("🤖 Model: **" + nom_modele + "**. " + description)
 
-colonne1, colonne2, colonne3 = st.columns(3)
-colonne1.metric("Borrows", len(deja))
-colonne2.metric("Different books", deja["i"].nunique())
-colonne3.metric("Reader since", pd.to_datetime(deja["t"].min(), unit="s").strftime("%m/%Y"))
 
-with st.expander("📖 My history (" + str(len(deja)) + " borrows)"):
-    historique = pd.DataFrame({
-        "Date": pd.to_datetime(deja["t"], unit="s").dt.strftime("%Y-%m-%d"),
-        "Title": [titre(numero) for numero in deja["i"]],
-        "Author": [auteur(numero) for numero in deja["i"]],
-    })
-    st.dataframe(historique, hide_index=True, width="stretch")
 
 top = recommandations[recommandations["lecteur"] == lecteur].sort_values("rang")
 decouvertes = top[top["raison"] != "deja"]
@@ -52,3 +41,16 @@ if len(relire) > 0:
     st.header("🔁 Read again")
     st.caption("Many readers come back to the same books: 26.5% of all borrows are re-borrows.")
     rangee(list(relire["livre"]), [pourquoi(raison, source) for raison, source in zip(relire["raison"], relire["source"])])
+
+colonne1, colonne2, colonne3 = st.columns(3)
+colonne1.metric("Borrows", len(deja))
+colonne2.metric("Different books", deja["i"].nunique())
+colonne3.metric("Reader since", pd.to_datetime(deja["t"].min(), unit="s").strftime("%m/%Y"))
+
+with st.expander("📖 My history (" + str(len(deja)) + " borrows)"):
+    historique = pd.DataFrame({
+        "Date": pd.to_datetime(deja["t"], unit="s").dt.strftime("%Y-%m-%d"),
+        "Title": [titre(numero) for numero in deja["i"]],
+        "Author": [auteur(numero) for numero in deja["i"]],
+    })
+    st.dataframe(historique, hide_index=True, width="stretch")

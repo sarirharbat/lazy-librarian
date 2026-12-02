@@ -8,3 +8,6 @@ backgroundColor = "#1C1714"
 secondaryBackgroundColor = "#2A221C"
 textColor = "#F3EBDD"
 font = "serif"
+
+[client]
+toolbarMode = "minimal"
