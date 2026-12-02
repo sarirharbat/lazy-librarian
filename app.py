@@ -1,16 +1,17 @@
 import datetime
 import streamlit as st
-from commun import preparer_page, charger_livres, charger_emprunts, carte, titre, auteur
+from commun import preparer_page, charger_livres, charger_interactions, carte, rangee, titre, auteur
 
 preparer_page("Home")
 
 livres = charger_livres()
-emprunts = charger_emprunts()
+emprunts = charger_interactions()
+compte = emprunts["i"].value_counts()
 
 st.title("📖 The Lazy Librarian")
 st.subheader("The librarian who already knows what you will read next.")
 st.write(
-    "Based on **" + f"{len(emprunts):,}" + " borrows** from a university library, "
+    "Based on **" + format(len(emprunts), ",") + " borrows** from a university library, "
     "our model suggests to every reader the 10 books they are most likely to borrow next."
 )
 
@@ -21,9 +22,9 @@ bouton2.page_link("pages/2_Similar_books.py", label="I liked a book: find simila
 st.divider()
 
 colonne1, colonne2, colonne3, colonne4 = st.columns(4)
-colonne1.metric("Borrows", f"{len(emprunts):,}")
-colonne2.metric("Books", f"{len(livres):,}")
-colonne3.metric("Readers", f"{emprunts['u'].nunique():,}")
+colonne1.metric("Borrows", format(len(emprunts), ","))
+colonne2.metric("Books", format(len(livres), ","))
+colonne3.metric("Readers", format(emprunts["u"].nunique(), ","))
 reemprunts = 1 - len(emprunts.drop_duplicates(["u", "i"])) / len(emprunts)
 colonne4.metric("Re-borrows", str(round(100 * reemprunts, 1)) + "%")
 
@@ -40,14 +41,11 @@ with etape3:
     st.write("**Content**: we compare titles, authors and subjects (TF-IDF) to find books about the same topic, even rarely borrowed ones.")
 
 st.header("🏆 Most borrowed")
-top = list(emprunts["i"].value_counts().index[:5])
-colonnes = st.columns(5)
-for k in range(5):
-    with colonnes[k]:
-        carte(top[k], str(int((emprunts["i"] == top[k]).sum())) + " borrows")
+top = list(compte.index[:5])
+rangee(top, [str(compte[livre]) + " borrows" for livre in top])
 
 st.header("🌟 Book of the day")
-candidats = list(emprunts["i"].value_counts().index[:300])
+candidats = list(compte.index[:300])
 du_jour = candidats[datetime.date.today().toordinal() % len(candidats)]
 gauche, droite = st.columns([1, 4])
 with gauche:

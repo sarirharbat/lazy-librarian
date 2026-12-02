@@ -1,27 +1,16 @@
 import os
 import pandas as pd
 import streamlit as st
+from src.lancement import charger_emprunts
+from src.item_to_item import ItemToItem
+from src.contenu import Contenu
 
-COULEURS = [
-    ("#3B2A20", "#8C5A2B"),
-    ("#1F2E2A", "#3F7A62"),
-    ("#2A1F33", "#6B4A8C"),
-    ("#33201F", "#9C3D36"),
-    ("#1F2633", "#3D5E8C"),
-]
-
-STYLE = "<" + "style>" + """
-h1, h2, h3 { font-family: Georgia, serif; }
-.carte-vide {
-    height: 230px; border-radius: 10px; padding: 18px;
-    display: flex; flex-direction: column; justify-content: center;
-    text-align: center; color: #F3EBDD; font-family: Georgia, serif;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); overflow: hidden;
+profils = {
+    "Manga reader (#991)": 991,
+    "Nursing student (#392)": 392,
+    "New criminal law reader (#3089)": 3089,
+    "Another reader": None,
 }
-.carte-vide .titre { font-size: 15px; font-weight: bold; }
-.carte-vide .auteur { font-size: 12px; opacity: 0.8; margin-top: 10px; }
-.raison { font-size: 13px; color: #D4A24C; }
-""" + "</" + "style>"
 
 
 @st.cache_data
@@ -31,7 +20,7 @@ def charger_livres():
 
 
 @st.cache_data
-def charger_emprunts():
+def charger_interactions():
     return pd.read_csv("data/interactions.csv")
 
 
@@ -40,9 +29,29 @@ def charger_recommandations(nom):
     return pd.read_csv("recommandations/" + nom + ".csv")
 
 
+@st.cache_resource
+def charger_modeles():
+    historique = charger_emprunts()
+    item = ItemToItem()
+    item.fit(historique)
+    contenu = Contenu(300)
+    contenu.fit(historique)
+    return item, contenu
+
+
 def preparer_page(titre_page):
     st.set_page_config(page_title=titre_page + " · The Lazy Librarian", layout="wide")
-    st.markdown(STYLE, unsafe_allow_html=True)
+
+
+def choisir_lecteur(emprunts):
+    choix = st.selectbox("Who are you?", list(profils))
+    lecteur = profils[choix]
+    if lecteur is None:
+        lecteur = st.number_input("Reader number", min_value=0, max_value=int(emprunts["u"].max()), step=1)
+    if len(emprunts[emprunts["u"] == lecteur]) == 0:
+        st.warning("This reader does not exist.")
+        st.stop()
+    return lecteur
 
 
 def titre(numero):
@@ -60,28 +69,45 @@ def auteur(numero):
     return charger_livres().loc[numero, "Author"]
 
 
+def nom_du_livre(numero):
+    if auteur(numero) == "":
+        return titre(numero)
+    return titre(numero) + " — " + auteur(numero)
+
+
 def couverture(numero):
     fichier = "couvertures/" + str(numero) + ".jpg"
-    if os.path.exists(fichier):
+    if os.path.exists(fichier) and os.path.getsize(fichier) > 100:
         return fichier
-    return None
+    return ""
 
 
-def carte(numero, texte_dessous=""):
+def carte(numero, texte=""):
     image = couverture(numero)
-    if image is not None:
+    if image != "":
         st.image(image, width="stretch")
     else:
-        debut, fin = COULEURS[numero % len(COULEURS)]
-        st.markdown(
-            '<div class="carte-vide" style="background: linear-gradient(135deg, ' + debut + ', ' + fin + ');">'
-            + '<div class="titre">' + titre_court(numero) + '</div>'
-            + '<div class="auteur">' + auteur(numero) + '</div></div>',
-            unsafe_allow_html=True,
-        )
+        with st.container(height=230, border=True):
+            st.markdown("**" + titre_court(numero) + "**")
     st.markdown("**" + titre_court(numero, 80) + "**")
-    if texte_dessous != "":
-        st.markdown('<div class="raison">' + texte_dessous + '</div>', unsafe_allow_html=True)
+    st.caption(auteur(numero))
+    if texte != "":
+        st.caption(texte)
+
+
+def rangee(livres, textes):
+    for debut in range(0, len(livres), 5):
+        colonnes = st.columns(5)
+        for k in range(5):
+            if debut + k < len(livres):
+                with colonnes[k]:
+                    carte(livres[debut + k], textes[debut + k])
+
+
+def trier(points):
+    tableau = pd.DataFrame({"livre": list(points), "points": list(points.values())})
+    tableau = tableau.sort_values("points", ascending=False, kind="stable")
+    return list(tableau["livre"])
 
 
 def pourquoi(raison, source):
