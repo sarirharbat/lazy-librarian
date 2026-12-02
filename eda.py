@@ -1,4 +1,6 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+import os
 
 # lecture les emprunts 
 emprunts = pd.read_csv("data/interactions.csv")
@@ -53,3 +55,50 @@ print("soit", round(reemprunts.mean() * 100, 1), "%")
 livres_differents = emprunts.groupby('u')['i'].nunique()
 print("Lecteurs ayant au moins un reemprunt : ", (par_lecteur > livres_differents).sum())
 print("soit", round((par_lecteur > livres_differents).mean() * 100, 1), "%")
+
+# bloc 5 : les emprunts dans le temps
+
+dates = pd.to_datetime(emprunts['t'], unit='s')
+
+par_mois_detail = emprunts.groupby(dates.dt.to_period('M')).agg(
+    emprunts=('u', 'size'),
+    lecteurs_actifs=('u', 'nunique'),
+)
+
+print(par_mois_detail.tail(12))
+
+os.makedirs("images", exist_ok=True)
+
+#graphique 1 : emprunts par lecteur
+plt.figure()
+plt.hist(par_lecteur, bins=100)
+plt.yscale("log")
+plt.xlabel("Nombre d'emprunts")
+plt.ylabel("Nombre de lecteurs")
+plt.title("Distribution du nombre d'emprunts par lecteur")
+plt.savefig("images/emprunts_par_lecteur.png", dpi=150, bbox_inches="tight")
+plt.close()
+
+#graphique 2 : emprunts par livre
+plt.figure()
+plt.hist(par_livre, bins=100)
+plt.yscale("log")
+plt.xlabel("Nombre d'emprunts")
+plt.ylabel("Nombre de livres")
+plt.title("Distribution du nombre d'emprunts par livre")
+plt.savefig("images/emprunts_par_livre.png", dpi=150, bbox_inches="tight")
+plt.close()
+
+#graphique 3 : emprunt par mois
+par_mois = dates.dt.to_period('M').value_counts().sort_index()
+
+plt.figure()
+plt.plot(par_mois.index.astype(str), par_mois.values)
+plt.xticks(rotation=45)
+plt.xlabel("Mois")
+plt.ylabel("Nombre d'emprunts")
+plt.title("Emprunts par mois")
+plt.savefig("images/emprunts_par_mois.png", dpi=150, bbox_inches="tight")
+plt.close()
+
+print("3 graphiques generes dans le dossier images")
