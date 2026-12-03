@@ -8,8 +8,11 @@ cle = open("data/cle_google.txt").read().strip()
 
 livres = pd.read_csv("data/items.csv").dropna(subset=["ISBN Valid"]).set_index("i")
 emprunts = pd.read_csv("data/interactions.csv")
-populaires = emprunts["i"].value_counts().index
-
+populaires = []
+for nom in ["melange", "user_to_user", "item_to_item", "contenu"]:
+    recos = pd.read_csv("recommandations/" + nom + ".csv")
+    populaires += list(recos[recos["lecteur"].isin([991, 392, 3089])]["livre"])
+populaires = set(populaires)
 a_chercher = []
 for livre in populaires:
     if livre in livres.index and not os.path.exists("couvertures/" + str(livre) + ".jpg"):

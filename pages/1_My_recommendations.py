@@ -5,7 +5,7 @@ from commun import preparer_page, charger_interactions, charger_recommandations,
 preparer_page("My recommendations")
 
 modeles = {
-    "Hybrid (best)": ["melange", "Blend of user-to-user, item-to-item and content. Our best Kaggle model (MAP@10 = 0.17259)."],
+    "Hybrid (best)": ["melange", "Blend of user-to-user, item-to-item and content."],
     "User-to-user": ["user_to_user", "Books borrowed by readers with a similar history."],
     "Item-to-item": ["item_to_item", "Books often borrowed together with the ones you read."],
     "Content (TF-IDF)": ["contenu", "Books whose title and subjects are close to the ones you read."],
