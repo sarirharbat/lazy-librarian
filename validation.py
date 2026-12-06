@@ -1,5 +1,5 @@
 from src.lancement import charger_emprunts
-from src.melange_quatre import MelangeQuatre
+from src.melange_lissage import MelangeLissage
 
 
 def preparer():
@@ -34,9 +34,10 @@ def noter(modele, tronque, cible):
 
 tronque, cible = preparer()
 
-modele = MelangeQuatre([0.5, 0.2, 0.3, 0], 0.7)
+modele = MelangeLissage([0.5, 0.2, 0.3], 0.7, 0)
 modele.fit(tronque)
 
-for poids in [0, 0.1, 0.2, 0.3, 0.5]:
-    modele.poids = [0.5, 0.2, 0.3, poids]
-    print("poids reemprunts", poids, "->", round(noter(modele, tronque, cible), 5))
+for lissage in [0, 1, 3, 10]:
+    modele.livres.lissage = lissage
+    modele.livres.calculer()
+    print("lissage", lissage, "->", round(noter(modele, tronque, cible), 5))
