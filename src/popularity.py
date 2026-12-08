@@ -1,20 +1,9 @@
-import pandas as pd
-
-
-def ajouter(compteur, cle, valeur):
-    if cle not in compteur:
-        compteur[cle] = 0
-    compteur[cle] = compteur[cle] + valeur
-
-
-def classer(points, a_ajouter):
-    tableau = pd.DataFrame({"livre": [livre for livre in points], "points": [points[livre] for livre in points]})
-    tableau = tableau.sort_values(["points", "livre"], ascending=False)
-    choix = [livre for livre in tableau["livre"]]
-    return choix + [livre for livre in a_ajouter if livre not in choix]
+from src.outils import ajouter, classer
 
 
 class Popularite:
+    """Tentative 1 : propose à tout le monde les 10 livres les plus empruntés. Sert aussi
+    de complément quand un autre modèle a moins de 10 livres à proposer."""
 
     def fit(self, historique):
         nb_emprunts = {}

@@ -5,6 +5,8 @@ from src.contenu import Contenu
 
 
 class MelangeRecenceDouble(MelangeTrois):
+    """Tentatives 15 à 41 : MelangeTrois avec la récence sur l'item-to-item et sur
+    le user-to-user."""
 
     def __init__(self, poids, recence=0.4):
         MelangeTrois.__init__(self, poids)

@@ -1,9 +1,11 @@
-from src.item_to_item import ajouter, sans_doublons
 from src.item_to_item_recence import ItemToItemRecence
 from src.popularity import Popularite
+from src.outils import ajouter, sans_doublons
 
 
 class ItemToItemLissage(ItemToItemRecence):
+    """Tentative 22 : item-to-item avec un terme de lissage au dénominateur de la
+    similarité, qui pénalise les rapprochements fondés sur peu de lecteurs."""
 
     def __init__(self, recence, lissage):
         self.recence = recence

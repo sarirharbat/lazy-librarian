@@ -3,7 +3,7 @@ import numpy as np
 import streamlit as st
 from sklearn.metrics.pairwise import cosine_similarity
 from commun import preparer_page, charger_interactions, charger_modeles, carte, rangee, trier, titre_court
-from src.item_to_item import ajouter
+from src.outils import ajouter
 
 preparer_page("Match your book")
 

@@ -1,23 +1,12 @@
-import pandas as pd
 from src.item_to_item import ItemToItem
 from src.user_to_user import UserToUser
 from src.contenu import Contenu
-
-
-def ajouter(compteur, cle, valeur):
-    if cle not in compteur:
-        compteur[cle] = 0
-    compteur[cle] = compteur[cle] + valeur
-
-
-def classer(points, a_ajouter):
-    tableau = pd.DataFrame({"livre": [livre for livre in points], "points": [points[livre] for livre in points]})
-    tableau = tableau.sort_values(["points", "livre"], ascending=False)
-    choix = [livre for livre in tableau["livre"]]
-    return choix + [livre for livre in a_ajouter if livre not in choix]
+from src.outils import ajouter, classer
 
 
 class MelangeTrois:
+    """Tentative 12 : mélange pondéré de l'item-to-item, du user-to-user et du contenu. Les
+    points de chaque modèle sont divisés par leur maximum avant d'être additionnés."""
 
     def __init__(self, poids):
         self.poids = poids

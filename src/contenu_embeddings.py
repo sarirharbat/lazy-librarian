@@ -5,6 +5,8 @@ from src.popularity import Popularite
 
 
 class ContenuEmbeddings(Contenu):
+    """Tentative 23 : contenu avec des embeddings multilingues (calculés par
+    calculer_embeddings.py) à la place du TF-IDF."""
 
     def fit(self, historique):
         self.historique = historique

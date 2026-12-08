@@ -4,6 +4,7 @@ from src.contenu import Contenu
 
 
 class ContenuRecence(Contenu):
+    """Tentative 20 : contenu où les livres récents du lecteur comptent plus."""
 
     def __init__(self, nb_candidats, recence):
         self.nb_candidats = nb_candidats

@@ -1,29 +1,11 @@
-import pandas as pd
 from src.popularity import Popularite
-
-
-def ajouter(compteur, cle, valeur):
-    if cle not in compteur:
-        compteur[cle] = 0
-    compteur[cle] = compteur[cle] + valeur
-
-
-def sans_doublons(livres):
-    uniques = []
-    for livre in livres:
-        if livre not in uniques:
-            uniques.append(livre)
-    return uniques
-
-
-def classer(points, a_ajouter):
-    tableau = pd.DataFrame({"livre": [livre for livre in points], "points": [points[livre] for livre in points]})
-    tableau = tableau.sort_values(["points", "livre"], ascending=False)
-    choix = [livre for livre in tableau["livre"]]
-    return choix + [livre for livre in a_ajouter if livre not in choix]
+from src.outils import ajouter, sans_doublons, classer
 
 
 class ItemToItem:
+    """Tentative 2 : deux livres sont proches s'ils ont été empruntés par les mêmes
+    lecteurs (similarité cosinus). Un lecteur reçoit les voisins des livres qu'il a
+    empruntés."""
 
     def fit(self, historique):
         self.historique = historique

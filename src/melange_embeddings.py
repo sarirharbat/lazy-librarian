@@ -5,6 +5,7 @@ from src.contenu_embeddings import ContenuEmbeddings
 
 
 class MelangeEmbeddings(MelangeTrois):
+    """Tentative 23 : MelangeTrois avec le contenu par embeddings."""
 
     def __init__(self, poids, recence=0.7):
         MelangeTrois.__init__(self, poids)

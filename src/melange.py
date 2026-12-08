@@ -1,22 +1,11 @@
-import pandas as pd
 from src.item_to_item import ItemToItem
 from src.user_to_user import UserToUser
-
-
-def ajouter(compteur, cle, valeur):
-    if cle not in compteur:
-        compteur[cle] = 0
-    compteur[cle] = compteur[cle] + valeur
-
-
-def classer(points, a_ajouter):
-    tableau = pd.DataFrame({"livre": [livre for livre in points], "points": [points[livre] for livre in points]})
-    tableau = tableau.sort_values(["points", "livre"], ascending=False)
-    choix = [livre for livre in tableau["livre"]]
-    return choix + [livre for livre in a_ajouter if livre not in choix]
+from src.outils import ajouter, classer
 
 
 class Melange:
+    """Tentative 6 : additionne les points de l'item-to-item et du user-to-user, ramenés
+    entre 0 et 1, avec un poids pour chacun."""
 
     def __init__(self, poids):
         self.poids = poids

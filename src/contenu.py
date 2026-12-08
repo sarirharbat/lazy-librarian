@@ -3,16 +3,12 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from src.popularity import Popularite
-
-
-def classer(points, a_ajouter):
-    tableau = pd.DataFrame({"livre": [livre for livre in points], "points": [points[livre] for livre in points]})
-    tableau = tableau.sort_values(["points", "livre"], ascending=False)
-    choix = [livre for livre in tableau["livre"]]
-    return choix + [livre for livre in a_ajouter if livre not in choix]
+from src.outils import classer
 
 
 class Contenu:
+    """Tentative 10 : deux livres sont proches si leurs titre, auteur et sujets se
+    ressemblent (TF-IDF et similarité cosinus)."""
 
     def __init__(self, nb_candidats):
         self.nb_candidats = nb_candidats

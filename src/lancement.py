@@ -1,3 +1,5 @@
+"""Pipeline commun : lit les emprunts, entraîne un modèle et écrit le fichier de soumission
+Kaggle."""
 import pandas as pd
 
 

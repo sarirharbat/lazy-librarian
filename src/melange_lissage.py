@@ -5,6 +5,7 @@ from src.contenu import Contenu
 
 
 class MelangeLissage(MelangeTrois):
+    """Tentative 22 : MelangeTrois avec l'item-to-item lissé."""
 
     def __init__(self, poids, recence=0.7, lissage=0):
         MelangeTrois.__init__(self, poids)

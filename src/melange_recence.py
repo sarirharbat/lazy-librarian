@@ -5,6 +5,7 @@ from src.contenu import Contenu
 
 
 class MelangeRecence(MelangeTrois):
+    """Tentative 13 : MelangeTrois avec la récence sur l'item-to-item."""
 
     def fit(self, historique):
         self.livres = ItemToItemRecence(0.6)

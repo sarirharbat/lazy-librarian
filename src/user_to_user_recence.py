@@ -1,7 +1,9 @@
-from src.user_to_user import UserToUser, ajouter
+from src.user_to_user import UserToUser
+from src.outils import ajouter
 
 
 class UserToUserRecence(UserToUser):
+    """User-to-user où les emprunts récents de chaque voisin comptent plus que ses anciens."""
 
     def __init__(self, recence):
         self.recence = recence

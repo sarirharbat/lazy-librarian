@@ -1,9 +1,11 @@
-from src.item_to_item import ajouter, sans_doublons
 from src.item_to_item_recence import ItemToItemRecence
 from src.popularity import Popularite
+from src.outils import ajouter, sans_doublons
 
 
 class ItemToItemSequence(ItemToItemRecence):
+    """Tentative 19 : item-to-item où deux livres sont proches seulement si l'un est
+    emprunté peu après l'autre (dans une fenêtre de quelques emprunts)."""
 
     def __init__(self, recence, fenetre):
         self.recence = recence

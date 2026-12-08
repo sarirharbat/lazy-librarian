@@ -1,8 +1,10 @@
 from src.popularity import Popularite
-from src.item_to_item import ajouter
+from src.outils import ajouter
 
 
 class Reemprunts:
+    """Tentative 21 (diagnostic) : repropose au lecteur ses propres livres, du plus récent
+    au plus ancien, sans aucune similarité."""
 
     def __init__(self, recence=0.7):
         self.recence = recence

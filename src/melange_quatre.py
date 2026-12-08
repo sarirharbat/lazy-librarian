@@ -6,6 +6,8 @@ from src.reemprunts import Reemprunts
 
 
 class MelangeQuatre(MelangeTrois):
+    """Essai local : MelangeRecenceDouble avec un quatrième composant qui ne note que les
+    livres déjà empruntés."""
 
     def __init__(self, poids, recence=0.7):
         MelangeTrois.__init__(self, poids)

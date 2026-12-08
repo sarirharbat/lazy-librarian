@@ -5,6 +5,7 @@ from src.contenu_recence import ContenuRecence
 
 
 class MelangeRecenceTriple(MelangeTrois):
+    """Tentative 20 : MelangeTrois avec la récence sur les trois modèles."""
 
     def __init__(self, poids, recence=0.7):
         MelangeTrois.__init__(self, poids)

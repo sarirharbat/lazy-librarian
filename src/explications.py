@@ -1,6 +1,7 @@
+"""Explique chaque recommandation du site (« parce que vous avez emprunté… »)."""
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
-from src.item_to_item import ajouter
+from src.outils import ajouter
 
 
 def plus_grand(points):

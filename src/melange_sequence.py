@@ -5,6 +5,7 @@ from src.contenu import Contenu
 
 
 class MelangeSequence(MelangeTrois):
+    """Tentative 19 : MelangeTrois avec l'item-to-item séquentiel."""
 
     def __init__(self, poids, recence=0.7, fenetre=10):
         MelangeTrois.__init__(self, poids)
