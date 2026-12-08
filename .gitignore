@@ -16,3 +16,6 @@ recommandations/*.csv
 .DS_Store
 
 cle_google.txt
+
+# embeddings des livres (tentative 23), regenerables avec calculer_embeddings.py
+data/*.npy

@@ -190,7 +190,7 @@ Jusqu'ici, chaque livre emprunté donnait ses points aux livres proches avec le 
 
 Pour choisir 0.6, on a caché les 20 % derniers emprunts de chaque lecteur, comme au lab 6, et on a comparé 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 et 0.3. C'est 0.6 qui retrouvait le mieux les emprunts cachés.
 
-Le score Kaggle est 0.17259, c'est notre meilleur score retenu.
+Le score Kaggle est 0.17259, c'était notre meilleur score à ce moment-là.
 
 Code : src/item_to_item_recence.py, src/melange_recence.py et tentative_13.py
 
@@ -334,7 +334,7 @@ Notre meilleur score Kaggle retenu est 0.17395 avec la tentative 35, contre 0.15
 
 ## 8. Exemples de recommandations
 
-Les exemples viennent du mélange de la tentative 13. On donne le numéro de chaque lecteur pour pouvoir le retrouver sur le site.
+Les exemples viennent du mélange de la tentative 35. On donne le numéro de chaque lecteur pour pouvoir le retrouver sur le site.
 
 **Bon exemple : lecteur 991 (mangas)**
 
@@ -350,7 +350,7 @@ Il a emprunté 20 fois le même livre en latin, les œuvres de Duns Scot. Person
 
 **Mauvais exemple : peu de nouveaux livres**
 
-Comme les réemprunts sont fréquents, le modèle met souvent en premier les livres déjà empruntés. Pour 1 571 lecteurs (20 %), les 10 propositions sont toutes des livres qu'ils ont déjà empruntés. Ça aide le score, mais ça ne leur fait découvrir aucun nouveau livre.
+Comme les réemprunts sont fréquents, le modèle met souvent en premier les livres déjà empruntés. Pour 1 685 lecteurs (21,5 %), les 10 propositions sont toutes des livres qu'ils ont déjà empruntés. Ça aide le score, mais ça ne leur fait découvrir aucun nouveau livre.
 
 ## 9. Outils
 
@@ -371,12 +371,14 @@ Comme les réemprunts sont fréquents, le modèle met souvent en premier les liv
 | Hugging Face | téléchargement du modèle paraphrase-multilingual-MiniLM-L12-v2, une seule fois | gratuit |
 | API Kaggle | soumissions et suivi des scores depuis le terminal | gratuit |
 
-Tous les outils sont gratuits, le projet n'a rien coûté. Tout tourne en local, sans serveur ni service payant : le calcul des recommandations pour le site prend 2 à 3 minutes.
+Tous les outils sont gratuits, le projet n'a rien coûté. Tout tourne en local, sans serveur ni service payant : le calcul des recommandations pour le site prend 5 à 10 minutes selon la machine.
 
 ## 10. Collaborations et sources
 
 - L'équipe : Adam Chahib (Tmax501), Mouhamed Sarira (sarirharbat) et Elias Mounerat (eliassshh00). Mouhamed a écrit les tentatives 1 à 14, la structure du code et la première version du site ; Elias a refait le site (thème, pages, couvertures) ; Adam a fait l'EDA (eda.py, avec les graphiques), la validation locale (validation.py) et les tentatives 15 à 45.
+- Les cours : Recommender Systems (item-to-item, user-to-user, similarité, moyenne pondérée, évaluation par précision@k et NDCG), Text Analytics (TF-IDF, similarité cosinus) et Text Embeddings.
 - Les labs du cours : filtrage collaboratif et similarité cosinus (lab 6), TF-IDF pour le texte (lab 5), k-means et règles d'association (lab 9, seulement pour les tests non retenus).
+- Le modèle paraphrase-multilingual-MiniLM-L12-v2 (sentence-transformers, Hugging Face) pour les embeddings de la tentative 23.
 - Les données de la compétition Kaggle The Lazy Librarian.
 - Open Library pour les couvertures des livres.
 - Les documentations de pandas, scikit-learn et Streamlit.
@@ -386,6 +388,8 @@ Tous les outils sont gratuits, le projet n'a rien coûté. Tout tourne en local,
 ```
 pip install -r requirements.txt
 ```
+
+Pour refaire la tentative 23 (embeddings, non retenue), il faut aussi `pip install sentence-transformers`, puis `python calculer_embeddings.py` qui télécharge le modèle une fois et écrit `data/embeddings.npy`. Le reste du projet n'en a pas besoin.
 
 Mettre les 3 fichiers de Kaggle dans le dossier data puis lancer la tentative voulue, par exemple :
 
@@ -401,7 +405,7 @@ Les tentatives non retenues sont dans le dossier tentatives_non_retenues_pour_no
 python -m tentatives_non_retenues_pour_non_conformite_aux_consignes.tentative_7
 ```
 
-Pour le site, il faut d'abord calculer les recommandations de chaque modèle (2 à 3 minutes, à refaire seulement si un modèle change), puis lancer le site :
+Pour le site, il faut d'abord calculer les recommandations de chaque modèle (5 à 10 minutes selon la machine, à refaire seulement si un modèle change), puis lancer le site :
 
 ```
 python calculer_recommandations.py
@@ -457,10 +461,31 @@ couvertures/                   les couvertures des livres
 requirements.txt               les librairies à installer
 ```
 
+## AI-Assisted Coding
+
+**Adam** : j'ai utilisé un assistant IA (Claude, d'Anthropic) pendant le projet :
+- pour comprendre et expliquer le code des modèles écrit par l'équipe ;
+- pour écrire une partie du code : les graphiques de l'EDA, validation.py, les modèles des tentatives 15 à 45 et balayage_kaggle.py. Je l'ai tapé moi-même et je peux l'expliquer ;
+- pour corriger des erreurs (imports, indentation, conditions incohérentes dans les statistiques) ;
+- pour vérifier que nos tentatives respectaient les règles de la compétition et que le modèle final n'utilise que des méthodes vues en cours ;
+- pour le README : rédiger une partie des textes à partir de nos résultats, corriger l'orthographe, et vérifier la méthodologie et l'ordre chronologique des tentatives.
+
+Les idées d'expériences venaient de discussions avec l'assistant, et chacune a été testée sur Kaggle : on n'a gardé que ce qui faisait monter le score.
+
+**Mouhamed** : [à compléter]
+
+**Elias** : [à compléter]
+
 ## Conclusion
 
-Notre meilleur modèle retenu est le mélange de la tentative 13, avec 0.17259 sur Kaggle, environ 13 % au-dessus de la baseline. Ce qui a le plus aidé : l'item-to-item, garder les livres déjà empruntés, donner plus de poids aux emprunts récents, et ajouter le contenu des livres pour les lecteurs et les livres avec peu d'emprunts. Le user-to-user seul est moins bon, mais il apporte un peu dans le mélange.
+Notre meilleur modèle est le mélange de la tentative 35 : item-to-item, user-to-user et contenu (TF-IDF), avec des poids de 0.45, 0.25 et 0.3, et une récence différente pour chaque modèle (0.9 pour l'item-to-item, 0.6 pour le user-to-user). Il fait 0.17395 sur Kaggle, environ 14 % au-dessus de la baseline (0.15283).
 
-Les tentatives avec le clustering et les règles d'association (jusqu'à 0.16828) ne sont pas retenues parce qu'elles ne respectent pas les consignes, et la tentative 13 fait mieux sans elles.
+Ce qu'on a appris :
+- l'essentiel du score vient des réemprunts : reproposer à chaque lecteur ses propres livres fait déjà 0.15865, mieux que la baseline ;
+- les emprunts récents comptent plus, mais pas de la même façon : tout l'historique d'un lecteur dit son domaine, alors que chez un voisin seuls les emprunts récents comptent ;
+- dans une bibliothèque, les mots exacts (auteur, série, sujet) comptent plus que le sens : les embeddings font moins bien que le TF-IDF ;
+- l'ordre des emprunts, le lissage et l'amplification des similarités n'aident pas : la similarité cosinus simple est déjà au bon équilibre.
 
-Les limites : le modèle propose surtout des livres déjà empruntés, et pour les lecteurs avec des livres rares il se rabat sur les livres populaires, qui ne leur correspondent pas toujours.
+Les tentatives avec le clustering et les règles d'association (jusqu'à 0.16828) ne sont pas retenues parce qu'elles ne respectent pas les consignes.
+
+Les limites : le modèle propose surtout des livres déjà empruntés (pour 21,5 % des lecteurs, ses 10 propositions le sont toutes), et pour les lecteurs avec des livres rares il se rabat sur les livres populaires. Enfin, nos derniers réglages ont été faits directement sur le classement de Kaggle, avec le risque de s'adapter à ce test plutôt qu'aux lecteurs en général.
