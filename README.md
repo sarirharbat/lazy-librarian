@@ -3,7 +3,8 @@
 Projet Kaggle : recommander à chaque lecteur les 10 livres qu'il a le plus de chances d'emprunter ensuite.
 
 - Equipe Kaggle : UNIL_Nestlé
-- Score Kaggle retenu : 0.17259 (tentative 13)
+- Membres : Adam Chahib (Tmax501), Mouhamed Sarira (sarirharbat), Elias Mounerat (eliassshh00)
+- Score Kaggle retenu : 0.17395 (tentative 35)
 - Vidéo :
 
 ## 1. Objectif
@@ -31,9 +32,13 @@ La plupart des chiffres viennent de eda.py.
 
 Chaque lecteur a au moins 3 emprunts. La moitié en a 6 ou moins, la moyenne est de 11 et le plus gros lecteur en a 385. 31 % des lecteurs ont exactement 3 emprunts.
 
+![Emprunts par lecteur](images/emprunts_par_lecteur.png)
+
 **Emprunts par livre**
 
 La moitié des livres sont empruntés entre 3 et 6 fois. Le plus emprunté l'est 380 fois, mais les 100 livres les plus empruntés ne font que 9.6 % des emprunts. C'est pour ça que proposer les mêmes livres à tout le monde ne marche pas (tentative 1).
+
+![Emprunts par livre](images/emprunts_par_livre.png)
 
 **Cold start**
 
@@ -44,6 +49,12 @@ La moitié des livres sont empruntés entre 3 et 6 fois. Le plus emprunté l'est
 **Réemprunts**
 
 26.5 % des emprunts sont des réemprunts, et 51.8 % des lecteurs ont réemprunté au moins un livre. C'est pour ça que nos modèles gardent les livres déjà empruntés (tentative 3).
+
+**Les emprunts dans le temps**
+
+![Emprunts par mois](images/emprunts_par_mois.png)
+
+Les emprunts sont stables autour de 5 000 par mois en 2023, puis chutent à partir de février 2024, et le nombre de lecteurs actifs chute avec eux : 2 000 en février 2024, 116 en octobre. Une baisse aussi forte n'est pas saisonnière. On pense que les emprunts les plus récents de chaque lecteur ont été retirés pour construire le test de Kaggle : en 2024, il manque environ 2,8 emprunts par lecteur. Ça explique pourquoi donner plus de poids aux emprunts récents améliore le score (tentative 13).
 
 ## 4. Le schéma qu'on a suivi
 
@@ -191,6 +202,82 @@ Le score Kaggle est 0.17195, un peu moins bien que la tentative 13. Donner plus 
 
 Code : src/melange_groupes.py et tentative_14.py
 
+### Validation locale
+
+Pour régler les paramètres sans dépenser de soumissions, on a écrit validation.py : on retire les derniers emprunts de chaque lecteur, on entraîne sur le reste, et on calcule le MAP@10 sur les emprunts retirés.
+
+La première version ne retirait qu'un emprunt par lecteur. Elle conseillait une récence de 0.2, qui a fait baisser le score sur Kaggle (tentative 15). En retirant 3 emprunts par lecteur, plus proche du vrai test, elle classe bien les grosses différences : 0.15923 en local contre 0.15865 sur Kaggle pour la tentative 21, et 0.17912 contre 0.17311 pour la tentative 18. Mais elle ne sait pas trancher des écarts de l'ordre de 0.002 : elle s'est trompée sur le lissage (tentative 22). Pour les petits réglages, on a donc testé directement sur Kaggle.
+
+Code : validation.py
+
+### Tentatives 15 à 18 : la récence sur le user-to-user
+
+On a ajouté la récence au user-to-user : les livres récents d'un lecteur proche comptent plus que ses anciens. Avec une récence de 0.2 le score baisse, mais avec 0.6, la valeur de la tentative 13, il monte. C'était donc la valeur 0.2 qui posait problème, pas l'idée. Ensuite 0.7 fait un peu mieux, et donner plus de poids au user-to-user (0.2 au lieu de 0.14) aussi, puisqu'il est meilleur depuis qu'il a la récence.
+
+Code : src/user_to_user_recence.py, src/melange_recence_double.py et tentative_15.py à tentative_18.py
+
+### Tentative 19 : l'ordre des emprunts
+
+On a essayé un item-to-item où deux livres sont proches seulement si l'un est emprunté dans les 10 emprunts qui suivent l'autre. Le score baisse. Dans une bibliothèque universitaire, ce qui relie deux livres semble être le domaine d'études plutôt que l'ordre des emprunts.
+
+Code : src/item_to_item_sequence.py, src/melange_sequence.py et tentative_19.py
+
+### Tentative 20 : la récence sur le contenu
+
+On a aussi ajouté la récence au modèle de contenu. Le score ne bouge pas. Le contenu mesure le domaine d'études du lecteur à travers les titres et les sujets, et ce domaine ne change pas avec le temps : ses anciens livres en disent autant que les récents.
+
+Code : src/contenu_recence.py, src/melange_recence_triple.py et tentative_20.py
+
+### Tentative 21 : d'où vient notre score ?
+
+Pour comprendre pourquoi nos essais ne progressaient plus, on a soumis un modèle qui repropose seulement à chaque lecteur ses propres livres, du plus récent au plus ancien, sans aucune similarité. Il fait 0.15865 : à lui seul il bat la baseline (0.15283), et il représente environ 92 % du score de notre meilleur modèle. Les réemprunts font donc l'essentiel du score.
+
+On a ensuite essayé, en local, d'ajouter un quatrième composant qui ne note que les livres déjà empruntés (fréquence et récence) : le score baisse dès qu'on lui donne du poids. Le modèle 18 traite déjà les réemprunts au mieux, puisque dans l'item-to-item chaque livre est son propre voisin.
+
+Code : src/reemprunts.py, src/melange_quatre.py et tentative_21.py
+
+### Tentative 22 : le lissage des similarités
+
+La similarité cosinus donne la note maximale à deux livres empruntés une seule fois, par le même lecteur. On a ajouté un terme de lissage au dénominateur (shrinkage) pour pénaliser les rapprochements fondés sur peu de lecteurs, sans toucher à la similarité d'un livre avec lui-même. En local le score montait (0.17912 à 0.18133 avec un lissage de 10), mais sur Kaggle il baisse.
+
+Code : src/item_to_item_lissage.py, src/melange_lissage.py et tentative_22.py
+
+### Tentative 23 : les embeddings
+
+On a remplacé le TF-IDF par des embeddings multilingues (modèle paraphrase-multilingual-MiniLM-L12-v2 avec sentence-transformers), calculés une seule fois et enregistrés dans un fichier. Le modèle relie les livres par le sens, même d'une langue à l'autre : pour un lecteur de procédure pénale suisse, il propose aussi un manuel allemand sur le même sujet. Mais le score baisse. Dans une bibliothèque, les mots exacts (même auteur, même série, même rubrique) prédisent mieux le prochain emprunt que le sens, et les lecteurs ne passent pas d'une langue à l'autre. On garde donc le TF-IDF.
+
+Code : calculer_embeddings.py, src/contenu_embeddings.py, src/melange_embeddings.py et tentative_23.py
+
+### Tentatives 24 à 29 : le réglage fin
+
+Les poids et la récence ne servent qu'au moment de recommander, pas pendant l'entraînement. balayage_kaggle.py entraîne donc le modèle une seule fois et écrit plusieurs soumissions. Un poids de 0.25 pour le user-to-user et une récence entre 0.7 et 0.8 donnent notre meilleur score, 0.17359. Au-delà (0.3 pour le user-to-user, récence 0.9), le score baisse, et les deux réglages ne s'additionnent pas : on est sur un plateau.
+
+Code : balayage_kaggle.py (les réglages de chaque tentative sont dans le tableau de progression)
+
+### Tentatives 30 à 35 : deux récences différentes et moins de contenu
+
+Jusque-là, l'item-to-item et le user-to-user avaient toujours la même récence. En les séparant, on a vu qu'ils veulent des valeurs opposées : l'item-to-item est meilleur avec une récence haute (0.9), qui garde la mémoire de tout l'historique du lecteur, et le user-to-user avec une récence basse (0.6), qui ne fait que garder les emprunts récents des voisins. Tout l'historique d'un lecteur permet de dire quel est son domaine, mais chez un voisin non : seuls ses emprunts récents disent ce qu'il lit maintenant. Cela explique aussi la baisse des tentatives 28 et 29 : avec 0.9 partout, on avait cassé le user-to-user. Enfin, le score monte régulièrement quand on baisse le poids du contenu de 0.35 à 0.2.
+
+Code : balayage_kaggle.py
+
+### Tentatives 36 à 40 : les réglages ne s'additionnent pas
+
+En combinant la récence séparée de la tentative 35 avec un contenu plus faible (0.2 ou 0.15), le score baisse : un contenu à 0.2 n'aidait que lorsque les deux récences étaient égales. Une récence des livres à 0.95, ou une récence des lecteurs à 0.5, font aussi moins bien. La tentative 35 est donc le meilleur réglage de nos cinq paramètres.
+
+Code : balayage_kaggle.py
+
+### Tentatives 42 à 45 : l'amplification des similarités
+
+Le lissage (tentative 22), qui affaiblit les rapprochements entre livres rares, faisait baisser le score. On a donc essayé l'inverse : renforcer les similarités fortes en les élevant à une puissance avant de les additionner (case amplification). Les vrais voisins dominent, les rapprochements vagues deviennent négligeables, et les réemprunts ne sont pas touchés puisque 1 au carré fait toujours 1. Sur l'item-to-item, le score baisse, au carré comme au cube ; sur le user-to-user, il ne bouge presque pas. Affaiblir ou renforcer les similarités fait baisser le score dans les deux cas : le cosinus simple est déjà au bon équilibre.
+
+Avant de soumettre, on a vérifié qu'avec une amplification de 1, le code redonnait exactement le fichier de la tentative 35.
+
+Code : src/amplification.py et balayage_kaggle.py
+
+### Limite de notre démarche
+
+On a réglé des paramètres directement sur le classement de Kaggle. Seulement, le risque est d'adapter le modèle à ce test précis plutôt qu'aux lecteurs en général : c'est du surapprentissage du leaderboard. Nous avons essayé de limiter ce risque : nous avons d'abord construit notre propre validation. Problème : elle ne savait pas trancher les petits écarts. Il a donc fallu se limiter à cinq paramètres (trois poids et deux récences), et on n'a gardé que les changements qui suivent une tendance régulière que l'on sait expliquer.
+
 ## 6. Progression
 
 | Date | Tentative | Score Kaggle |
@@ -209,11 +296,41 @@ Code : src/melange_groupes.py et tentative_14.py
 | 25/11 | 12. Mélange item-to-item, user-to-user et contenu | 0.16800 |
 | 30/11 | 13. Mélange avec les emprunts récents qui comptent plus | 0.17259 |
 | 30/11 | 14. Tentative 13 + plus de contenu pour les nouveaux lecteurs | 0.17195 |
+| 03/12 | 15. Récence sur item-to-item et user-to-user (0.2) | 0.17074 |
+| 03/12 | 16. Même mélange, récence 0.6 | 0.17291 |
+| 03/12 | 17. Récence 0.7 | 0.17300 |
+| 03/12 | 18. Plus de poids pour le user-to-user (0.5 / 0.2 / 0.3) | 0.17311 |
+| 03/12 | 19. Item-to-item séquentiel (fenêtre de 10 emprunts) | 0.17171 |
+| 03/12 | 20. Récence sur le contenu | 0.17300 |
+| 04/12 | 21. Uniquement les livres déjà empruntés (diagnostic) | 0.15865 |
+| 05/12 | 22. Lissage des similarités (10) | 0.17104 |
+| 06/12 | 23. Contenu par embeddings multilingues | 0.16807 |
+| 06/12 | 24. Poids 0.45 / 0.25 / 0.3, récence 0.7 | 0.17359 |
+| 06/12 | 25. Poids 0.4 / 0.3 / 0.3, récence 0.7 | 0.17333 |
+| 06/12 | 26. Poids 0.5 / 0.2 / 0.3, récence 0.8 | 0.17358 |
+| 06/12 | 27. Poids 0.45 / 0.25 / 0.3, récence 0.8 | 0.17359 |
+| 06/12 | 28. Poids 0.45 / 0.25 / 0.3, récence 0.9 | 0.17236 |
+| 06/12 | 29. Poids 0.5 / 0.2 / 0.3, récence 0.9 | 0.17246 |
+| 07/12 | 30. Poids 0.45 / 0.25 / 0.2, récence 0.75 | 0.17378 |
+| 07/12 | 31. Poids 0.45 / 0.25 / 0.25, récence 0.75 | 0.17365 |
+| 07/12 | 32. Poids 0.45 / 0.25 / 0.35, récence 0.75 | 0.17343 |
+| 07/12 | 33. Poids 0.45 / 0.25 / 0.3, récence 0.75 | 0.17359 |
+| 07/12 | 34. Poids 0.45 / 0.25 / 0.3, récence livres 0.6 et lecteurs 0.9 | 0.17343 |
+| 07/12 | 35. Poids 0.45 / 0.25 / 0.3, récence livres 0.9 et lecteurs 0.6 | 0.17395 |
+| 07/12 | 36. Poids 0.45 / 0.25 / 0.2, récence livres 0.9 et lecteurs 0.6 | 0.17366 |
+| 07/12 | 37. Poids 0.45 / 0.25 / 0.15, récence livres 0.9 et lecteurs 0.6 | 0.17372 |
+| 07/12 | 38. Poids 0.45 / 0.25 / 0.2, récence livres 0.95 et lecteurs 0.6 | 0.17341 |
+| 08/12 | 39. Poids 0.45 / 0.25 / 0.2, récence livres 0.9 et lecteurs 0.5 | 0.17351 |
+| 08/12 | 40. Poids 0.45 / 0.25 / 0.2, récence livres 0.95 et lecteurs 0.5 | 0.17352 |
+| 08/12 | 42. Tentative 35 + amplification de l'item-to-item (au carré) | 0.17314 |
+| 08/12 | 43. Tentative 35 + amplification du user-to-user (au carré) | 0.17388 |
+| 08/12 | 44. Tentative 35 + amplification des deux (au carré) | 0.17309 |
+| 08/12 | 45. Tentative 35 + amplification de l'item-to-item (au cube) | 0.17208 |
 | | Baseline | 0.15283 |
 
 ## 7. Gain par rapport à la baseline
 
-Notre meilleur score Kaggle retenu est 0.17259 avec la tentative 13, contre 0.15283 pour la baseline. Ça fait 0.01976 de plus, soit environ 13 %. Les tentatives non retenues (9 et 11) font moins bien.
+Notre meilleur score Kaggle retenu est 0.17395 avec la tentative 35, contre 0.15283 pour la baseline. Ça fait 0.02112 de plus, soit environ 14 %. Les réemprunts seuls (tentative 21) font déjà 0.15865 : nos trois modèles ajoutent environ 0.015 par-dessus. Les tentatives non retenues (9 et 11) font moins bien.
 
 ## 8. Exemples de recommandations
 
@@ -244,18 +361,21 @@ Comme les réemprunts sont fréquents, le modèle met souvent en premier les liv
 | pandas | lecture des données et écriture des soumissions | gratuit |
 | numpy | tri des livres les plus proches | gratuit |
 | scikit-learn | TF-IDF et similarité cosinus (k-means seulement pour un test non retenu) | gratuit |
-| matplotlib | graphique du coude (test non retenu) | gratuit |
+| matplotlib | graphiques de l'EDA, et graphique du coude (test non retenu) | gratuit |
 | mlxtend | règles d'association (test non retenu) | gratuit |
 | Streamlit | site | gratuit |
 | Open Library | couvertures des livres, téléchargées une seule fois avant | gratuit |
 | GitHub | partage du code | gratuit |
 | Kaggle | données et soumissions | gratuit |
+| sentence-transformers | embeddings multilingues des livres (tentative 23, non retenue) | gratuit |
+| Hugging Face | téléchargement du modèle paraphrase-multilingual-MiniLM-L12-v2, une seule fois | gratuit |
+| API Kaggle | soumissions et suivi des scores depuis le terminal | gratuit |
 
 Tous les outils sont gratuits, le projet n'a rien coûté. Tout tourne en local, sans serveur ni service payant : le calcul des recommandations pour le site prend 2 à 3 minutes.
 
 ## 10. Collaborations et sources
 
-- L'équipe : sarirharbat, Tmax501 et eliassshh00. Tmax501 a fait l'EDA (eda.py).
+- L'équipe : Adam Chahib (Tmax501), Mouhamed Sarira (sarirharbat) et Elias Mounerat (eliassshh00). Mouhamed a écrit les tentatives 1 à 14, la structure du code et la première version du site ; Elias a refait le site (thème, pages, couvertures) ; Adam a fait l'EDA (eda.py, avec les graphiques), la validation locale (validation.py) et les tentatives 15 à 45.
 - Les labs du cours : filtrage collaboratif et similarité cosinus (lab 6), TF-IDF pour le texte (lab 5), k-means et règles d'association (lab 9, seulement pour les tests non retenus).
 - Les données de la compétition Kaggle The Lazy Librarian.
 - Open Library pour les couvertures des livres.
