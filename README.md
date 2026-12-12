@@ -465,10 +465,10 @@ requirements.txt               les librairies à installer
 
 **Adam** : j'ai utilisé un assistant IA (Claude, d'Anthropic) pendant le projet :
 - pour comprendre et expliquer le code des modèles écrit par l'équipe ;
-- pour écrire une partie du code : les graphiques de l'EDA, validation.py, les modèles des tentatives 15 à 45 et balayage_kaggle.py. Je l'ai tapé moi-même et je peux l'expliquer ;
+- pour les graphiques de l'EDA, validation.py, les modèles des tentatives 15 à 45 et balayage_kaggle.py. Comprendre et m’assurer que ce que je faisais était bon ou non, et m’expliquer mes erreurs ; ;
 - pour corriger des erreurs (imports, indentation, conditions incohérentes dans les statistiques) ;
 - pour vérifier que nos tentatives respectaient les règles de la compétition et que le modèle final n'utilise que des méthodes vues en cours ;
-- pour le README : rédiger une partie des textes à partir de nos résultats, corriger l'orthographe, et vérifier la méthodologie et l'ordre chronologique des tentatives.
+- pour le README : Synthétiser nos données et les résultats de nos tentatives, corriger l’orthographe et la syntaxe, vérifier la méthodologie et retracer la chronologie des essais, ainsi qu’obtenir, après un ou deux jours d’absence, un récapitulatif des modifications poussées sur le dépôt par les autres membres de l’équipe.
 
 Les idées d'expériences venaient de discussions avec l'assistant, et chacune a été testée sur Kaggle : on n'a gardé que ce qui faisait monter le score.
 
