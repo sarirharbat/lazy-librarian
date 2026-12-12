@@ -472,7 +472,9 @@ requirements.txt               les librairies à installer
 
 Les idées d'expériences venaient de discussions avec l'assistant, et chacune a été testée sur Kaggle : on n'a gardé que ce qui faisait monter le score.
 
-**Mouhamed** : [à compléter]
+**Mouhamed** : nous avons utilisé un assistant IA :
+- pour trouver les meilleurs poids entre l'item-to-item, le user-to-user et le contenu, ainsi que la récence. On savait par exemple que l'item-to-item devait compter pour plus de la moitié, parce que c'était le modèle le plus fort, mais pas combien exactement. L'IA a testé de nombreuses combinaisons de poids pour trouver celle qui donnait le meilleur score, ce qui nous aurait pris beaucoup plus de temps à la main. Pour ces tests, nous avons construit avec elle une validation locale, comme au lab 6 : on cache les emprunts les plus récents de chaque lecteur et on vérifie si le modèle les retrouve ;
+- pour le code : il repose sur les méthodes vues en cours (filtrage collaboratif du lab 6, TF-IDF du lab 5), et l'IA nous a aidés à l'écrire et à corriger les erreurs pour qu'il fonctionne.
 
 **Elias** : [à compléter]
 
