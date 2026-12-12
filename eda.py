@@ -13,12 +13,14 @@ emprunts.info()
 nb_emprunts =len(emprunts)
 nb_lecteurs = emprunts['u'].nunique()
 nb_livres = emprunts['i'].nunique()
+nb_paires = len(emprunts[['u', 'i']].drop_duplicates())
 
-remplissage = nb_emprunts / (nb_lecteurs * nb_livres) *100
+remplissage = nb_paires / (nb_lecteurs * nb_livres) *100
 
 print("Emprunts : ", nb_emprunts)
 print("Lecteurs : ", nb_lecteurs)
 print("Livres : ", nb_livres)
+print("Paires lecteur-livre : ", nb_paires)
 print("Remplissage : ", round (remplissage, 3), "%")
 
 

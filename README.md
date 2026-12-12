@@ -25,7 +25,7 @@ La plupart des chiffres viennent de eda.py.
 
 - 87 047 emprunts, 7 838 lecteurs et 15 109 livres empruntés. Le catalogue (items.csv) a 15 291 livres, donc 182 livres n'ont jamais été empruntés.
 - Les emprunts vont de janvier 2023 à octobre 2024.
-- Si on fait un tableau lecteurs x livres, seulement 0.074 % des cases sont remplies. Les données sont donc très clairsemées : un lecteur a en moyenne 11 emprunts sur plus de 15 000 livres.
+- Si on fait un tableau lecteurs x livres, seulement 0.054 % des cases sont remplies (64 003 paires lecteur-livre différentes : un réemprunt ne remplit pas de nouvelle case). Les données sont donc très clairsemées : un lecteur a en moyenne 11 emprunts, pour 8 livres différents, sur plus de 15 000 livres.
 - Dans items.csv, l'auteur manque pour 17 % des livres et les sujets pour 15 %.
 
 **Emprunts par lecteur**
